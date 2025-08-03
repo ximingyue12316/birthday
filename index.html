@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生日快乐！</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#ff6b6b',
+                        secondary: '#ffa62b',
+                        accent: '#ffd166',
+                        dark: '#2c3e50',
+                        light: '#fff8f0'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['"Fredoka One"', 'cursive']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- 自定义工具类 -->
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            }
+            .text-shadow-lg {
+                text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+            }
+            .animate-float {
+                animation: float 3s ease-in-out infinite;
+            }
+            .animate-pulse-slow {
+                animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+            }
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.5;
+                transform: scale(1.05);
+            }
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 1s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .balloon {
+            position: absolute;
+            border-radius: 50%;
+        }
+        
+        .balloon::after {
+            content: '';
+            position: absolute;
+            bottom: -16px;
+            left: 50%;
+            width: 2px;
+            height: 16px;
+            background: rgba(0,0,0,0.1);
+            transform: translateX(-50%);
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            animation: fall linear forwards;
+        }
+        
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        .fire-bg {
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+        
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .candle {
+            position: absolute;
+            width: 8px;
+            height: 20px;
+            background: white;
+            border-radius: 4px 4px 0 0;
+            z-index: 20;
+        }
+        
+        .flame {
+            position: absolute;
+            width: 12px;
+            height: 20px;
+            background: linear-gradient(to top, #ff9800, #ff5722, #f44336);
+            border-radius: 50% 50% 20% 20%;
+            animation: flicker 0.8s infinite alternate;
+            z-index: 30;
+        }
+        
+        @keyframes flicker {
+            0% { transform: scaleY(1); opacity: 0.9; }
+            25% { transform: scaleY(1.1); opacity: 1; }
+            50% { transform: scaleY(0.9); opacity: 0.8; }
+            75% { transform: scaleY(1.05); opacity: 0.95; }
+            100% { transform: scaleY(1); opacity: 0.9; }
+        }
+    </style>
+    
+    <!-- 导入Google字体 -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="fire-bg min-h-screen font-sans text-dark overflow-x-hidden">
+    <!-- 装饰性元素 - 漂浮的气球 -->
+    <div class="fixed top-0 left-0 w-full h-full pointer-events-none overflow-hidden z-0" id="balloons-container">
+        <div class="balloon w-16 h-24 bg-red-500 rounded-full animate-float" style="top: -50px; left: 10%; animation-delay: 0s;"></div>
+        <div class="balloon w-20 h-28 bg-orange-400 rounded-full animate-float" style="top: -60px; left: 25%; animation-delay: 0.5s;"></div>
+        <div class="balloon w-18 h-26 bg-yellow-400 rounded-full animate-float" style="top: -55px; left: 70%; animation-delay: 1s;"></div>
+        <div class="balloon w-14 h-20 bg-pink-400 rounded-full animate-float" style="top: -40px; left: 85%; animation-delay: 1.5s;"></div>
+        <div class="balloon w-22 h-30 bg-amber-500 rounded-full animate-float" style="top: -65px; left: 45%; animation-delay: 0.8s;"></div>
+    </div>
+    
+    <!-- 装饰性元素 - 星星 -->
+    <div class="fixed inset-0 pointer-events-none z-0">
+        <div class="star absolute w-3 h-3 bg-yellow-400 rounded-full animate-pulse-slow" style="top: 15%; left: 15%;"></div>
+        <div class="star absolute w-2 h-2 bg-orange-400 rounded-full animate-pulse-slow" style="top: 25%; left: 80%; animation-delay: 1s;"></div>
+        <div class="star absolute w-4 h-4 bg-red-400 rounded-full animate-pulse-slow" style="top: 70%; left: 10%; animation-delay: 0.5s;"></div>
+        <div class="star absolute w-2 h-2 bg-pink-400 rounded-full animate-pulse-slow" style="top: 80%; left: 75%; animation-delay: 1.2s;"></div>
+        <div class="star absolute w-3 h-3 bg-amber-300 rounded-full animate-pulse-slow" style="top: 40%; left: 90%; animation-delay: 0.8s;"></div>
+    </div>
+
+    <main class="relative z-10 container mx-auto px-4 py-12 md:py-20 max-w-5xl">
+        <!-- 页面标题 -->
+        <header class="text-center mb-12 md:mb-20">
+            <h1 class="text-[clamp(2.5rem,8vw,5rem)] font-display font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-cyan-300 to-emerald-400 leading-tight text-shadow-lg animate-fade-in">
+                生日快乐！
+            </h1>
+            <p class="text-[clamp(1rem,3vw,1.5rem)] text-white mt-4 max-w-2xl mx-auto text-shadow">
+                今天是个特别的日子，为你送上最真挚的祝福
+            </p>
+        </header>
+        
+        <!-- 生日蛋糕图片 -->
+        <div class="flex justify-center mb-16">
+            <div class="relative w-full max-w-md aspect-square">
+                <div class="relative w-full h-full rounded-2xl shadow-2xl transform transition-all duration-500 hover:scale-105 overflow-hidden border-4 border-white">
+                    <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80" alt="漂亮的生日蛋糕，上面有点燃的蜡烛和装饰" class="object-cover w-full h-full">
+                    
+                    <!-- 动态蜡烛 -->
+                    <div class="candle" style="top: 15%; left: 25%;">
+                        <div class="flame" style="top: -15px; left: -2px;"></div>
+                    </div>
+                    <div class="candle" style="top: 15%; left: 40%;">
+                        <div class="flame" style="top: -15px; left: -2px;"></div>
+                    </div>
+                    <div class="candle" style="top: 15%; left: 55%;">
+                        <div class="flame" style="top: -15px; left: -2px;"></div>
+                    </div>
+                    <div class="candle" style="top: 15%; left: 70%;">
+                        <div class="flame" style="top: -15px; left: -2px;"></div>
+                    </div>
+                </div>
+                <div class="absolute -top-4 -right-4 bg-cyan-300 text-dark px-4 py-2 rounded-full shadow-lg font-display text-lg">
+                    <i class="fa fa-gift mr-2"></i>惊喜！
+                </div>
+            </div>
+        </div>
+        
+        <!-- 祝福信息卡片 -->
+        <div class="bg-white/90 backdrop-blur-sm rounded-3xl shadow-xl p-8 md:p-12 mb-16 transform transition-all duration-300 hover:shadow-2xl">
+            <div class="flex items-center mb-6">
+                <div class="w-12 h-12 rounded-full bg-red-400/20 flex items-center justify-center mr-4">
+                    <i class="fa fa-heart text-red-500 text-2xl"></i>
+                </div>
+                <h2 class="text-2xl md:text-3xl font-display font-bold text-dark">致我的朋友</h2>
+            </div>
+            
+            <div class="space-y-4 text-gray-700 leading-relaxed text-lg">
+                <p>在这个特别的日子里，我想对你说：</p>
+                <p>新的一岁，愿你每天都能像今天一样开心，学业上稳稳进步，生活里藏满小惊喜，也愿我们能一起继续解锁更多有趣的瞬间。总之，就是要越来越好呀！</p>
+                <p>愿今天充满欢乐，愿新的一岁带给你更多的惊喜和成就，愿所有美好的事物都围绕着你。</p>
+                <p class="font-semibold mt-6 text-center text-xl">祝你生日快乐，天天开心！</p>
+            </div>
+        </div>
+        
+        <!-- 倒计时和祝福按钮 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+            <!-- 下一个生日倒计时 -->
+            <div class="bg-gradient-to-br from-red-400/20 to-orange-400/20 rounded-2xl p-6 md:p-8 shadow-lg">
+                <h3 class="text-xl font-display font-bold mb-4 flex items-center">
+                    <i class="fa fa-clock-o text-red-500 mr-2"></i>
+                    距离下一个生日还有
+                </h3>
+                <div class="grid grid-cols-4 gap-2 text-center" id="countdown">
+                    <div class="bg-white/90 rounded-lg p-3 shadow">
+                        <div class="text-2xl md:text-3xl font-bold text-red-500" id="days">364</div>
+                        <div class="text-sm text-gray-600">天</div>
+                    </div>
+                    <div class="bg-white/90 rounded-lg p-3 shadow">
+                        <div class="text-2xl md:text-3xl font-bold text-red-500" id="hours">23</div>
+                        <div class="text-sm text-gray-600">时</div>
+                    </div>
+                    <div class="bg-white/90 rounded-lg p-3 shadow">
+                        <div class="text-2xl md:text-3xl font-bold text-red-500" id="minutes">59</div>
+                        <div class="text-sm text-gray-600">分</div>
+                    </div>
+                    <div class="bg-white/90 rounded-lg p-3 shadow">
+                        <div class="text-2xl md:text-3xl font-bold text-red-500" id="seconds">59</div>
+                        <div class="text-sm text-gray-600">秒</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 互动祝福按钮 -->
+            <div class="bg-gradient-to-br from-orange-300/20 to-amber-400/20 rounded-2xl p-6 md:p-8 shadow-lg flex flex-col justify-center">
+                <h3 class="text-xl font-display font-bold mb-6 flex items-center">
+                    <i class="fa fa-magic text-orange-500 mr-2"></i>
+                    点击获取更多祝福
+                </h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <button id="wish1" class="bg-white hover:bg-red-500 hover:text-white transition-all duration-300 rounded-xl p-4 shadow flex flex-col items-center">
+                        <i class="fa fa-smile-o text-2xl mb-2 text-red-500"></i>
+                        <span>温馨祝福</span>
+                    </button>
+                    <button id="wish2" class="bg-white hover:bg-orange-500 hover:text-white transition-all duration-300 rounded-xl p-4 shadow flex flex-col items-center">
+                        <i class="fa fa-star-o text-2xl mb-2 text-orange-500"></i>
+                        <span>幸运祝福</span>
+                    </button>
+                    <button id="wish3" class="bg-white hover:bg-amber-400 hover:text-dark transition-all duration-300 rounded-xl p-4 shadow flex flex-col items-center">
+                        <i class="fa fa-heart-o text-2xl mb-2 text-amber-500"></i>
+                        <span>爱心祝福</span>
+                    </button>
+                    <button id="wish4" class="bg-white hover:bg-yellow-500 hover:text-white transition-all duration-300 rounded-xl p-4 shadow flex flex-col items-center">
+                        <i class="fa fa-leaf text-2xl mb-2 text-yellow-500"></i>
+                        <span>成长祝福</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 签名区域 -->
+        <div class="text-center">
+            <div class="inline-block bg-white/80 backdrop-blur-sm rounded-xl px-8 py-4 shadow-md">
+                <p class="text-gray-700 italic">—— 王帅</p>
+                <p class="text-lg font-semibold mt-2 text-red-500">送上最诚挚的祝福</p>
+            </div>
+        </div>
+    </main>
+    
+    <!-- 弹出祝福模态框 -->
+    <div id="wishModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="bg-gradient-to-br from-white via-orange-50 to-amber-50 rounded-2xl p-8 max-w-md w-full mx-4 transform scale-95 transition-transform duration-300 shadow-2xl border-2 border-white">
+            <div class="text-center">
+                <div id="modalIcon" class="text-5xl mx-auto mb-4 text-red-500">
+                    <i class="fa fa-heart"></i>
+                </div>
+                <h3 class="text-2xl font-display font-bold mb-4 text-orange-600">特别祝福</h3>
+                <p id="modalMessage" class="text-gray-700 mb-6 text-lg">这是一条特别的生日祝福...</p>
+                <button id="closeModal" class="bg-gradient-to-r from-red-500 to-orange-400 hover:from-red-600 hover:to-orange-500 text-white font-medium py-2 px-6 rounded-full transition-all duration-300 shadow-lg">
+                    谢谢
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 祝福信息数组
+        const wishes = [
+            {
+                icon: 'fa-smile-o',
+                color: 'text-red-500',
+                message: '愿你的每一天都充满阳光和欢笑，所有的梦想都能成真！生日快乐！'
+            },
+            {
+                icon: 'fa-star-o',
+                color: 'text-orange-500',
+                message: '愿幸运之神永远眷顾你，新的一岁里收获更多惊喜和成功！'
+            },
+            {
+                icon: 'fa-heart-o',
+                color: 'text-amber-500',
+                message: '你是我生命中最珍贵的朋友，愿我们的友谊天长地久，祝你生日快乐！'
+            },
+            {
+                icon: 'fa-leaf',
+                color: 'text-yellow-500',
+                message: '愿你像大树一样茁壮成长，越来越强大，越来越优秀，生日快乐！'
+            }
+        ];
+        
+        // 模态框相关元素
+        const modal = document.getElementById('wishModal');
+        const modalIcon = document.getElementById('modalIcon');
+        const modalMessage = document.getElementById('modalMessage');
+        const closeModal = document.getElementById('closeModal');
+        
+        // 打开模态框函数
+        function openModal(index) {
+            const wish = wishes[index];
+            modalIcon.className = `text-5xl mx-auto mb-4 ${wish.color}`;
+            modalIcon.innerHTML = `<i class="fa ${wish.icon}"></i>`;
+            modalMessage.textContent = wish.message;
+            
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modal.querySelector('div').classList.remove('scale-95');
+            modal.querySelector('div').classList.add('scale-100');
+            
+            // 触发彩色纸屑效果
+            createConfetti();
+        }
+        
+        // 关闭模态框函数
+        function closeModalFunc() {
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            modal.querySelector('div').classList.remove('scale-100');
+            modal.querySelector('div').classList.add('scale-95');
+        }
+        
+        // 绑定祝福按钮事件
+        document.getElementById('wish1').addEventListener('click', () => openModal(0));
+        document.getElementById('wish2').addEventListener('click', () => openModal(1));
+        document.getElementById('wish3').addEventListener('click', () => openModal(2));
+        document.getElementById('wish4').addEventListener('click', () => openModal(3));
+        
+        // 绑定关闭模态框事件
+        closeModal.addEventListener('click', closeModalFunc);
+        
+        // 点击模态框外部关闭
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModalFunc();
+            }
+        });
+        
+        // 倒计时功能
+        function updateCountdown() {
+            // 获取当前日期
+            const now = new Date();
+            
+            // 设置下一个生日为8月4日
+            let nextBirthday = new Date(now.getFullYear() + 1, 7, 4); // 8月4日（月份从0开始计数，所以7代表8月）
+            
+            // 如果今年的生日还没过，则计算今年的
+            const thisYearBirthday = new Date(now.getFullYear(), 7, 4); // 8月4日
+            if (thisYearBirthday > now) {
+                nextBirthday = thisYearBirthday;
+            }
+            
+            // 计算时间差（毫秒）
+            const diff = nextBirthday - now;
+            
+            // 转换为天、时、分、秒
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            
+            // 更新DOM
+            document.getElementById('days').textContent = days;
+            document.getElementById('hours').textContent = hours;
+            document.getElementById('minutes').textContent = minutes;
+            document.getElementById('seconds').textContent = seconds;
+        }
+        
+        // 初始化倒计时并每秒更新
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+        
+        // 气球动画效果增强
+        function createBalloonAnimation() {
+            const container = document.getElementById('balloons-container');
+            const balloons = container.querySelectorAll('.balloon');
+            
+            balloons.forEach(balloon => {
+                // 设置气球初始位置
+                const initialTop = parseInt(balloon.style.top);
+                const leftPos = balloon.style.left;
+                
+                // 随机动画参数
+                const floatDuration = 15 + Math.random() * 20;
+                const floatDelay = Math.random() * 3;
+                
+                // 设置浮动动画
+                balloon.style.animation = `float ${floatDuration}s ease-in-out infinite`;
+                balloon.style.animationDelay = `${floatDelay}s`;
+                
+                // 气球上升动画
+                const riseDuration = 40 + Math.random() * 20;
+                
+                // 重置气球位置（如果已经飘走）
+                if (parseInt(balloon.style.top) < -100) {
+                    balloon.style.top = `${window.innerHeight + 50}px`;
+                }
+                
+                // 气球上升
+                const rise = () => {
+                    const currentTop = parseInt(balloon.style.top);
+                    balloon.style.top = `${currentTop - 1}px`;
+                    
+                    // 如果气球飘出屏幕，重置到底部
+                    if (currentTop < -100) {
+                        balloon.style.top = `${window.innerHeight + 50}px`;
+                    }
+                    
+                    requestAnimationFrame(rise);
+                };
+                
+                rise();
+            });
+        }
+        
+        // 彩色纸屑效果
+        function createConfetti() {
+            const colors = ['#ff416c', '#ff4b2b', '#ff9800', '#ff5722', '#f44336', '#ffd166'];
+            const container = document.body;
+            
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = `${Math.random() * 100}vw`;
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = `${Math.random() * 3 + 2}s`;
+                confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                
+                container.appendChild(confetti);
+                
+                // 动画结束后移除元素
+                setTimeout(() => {
+                    confetti.remove();
+                }, 5000);
+            }
+        }
+        
+        // 初始化气球动画
+        createBalloonAnimation();
+        
+        // 添加一些额外的装饰效果
+        document.addEventListener('DOMContentLoaded', () => {
+            // 为页面标题添加打字机效果
+            const title = document.querySelector('h1');
+            const text = title.textContent;
+            title.textContent = '';
+            
+            let charIndex = 0;
+            const typeEffect = () => {
+                if (charIndex < text.length) {
+                    title.textContent += text.charAt(charIndex);
+                    charIndex++;
+                    setTimeout(typeEffect, 100);
+                }
+            };
+            
+            setTimeout(typeEffect, 500);
+        });
+    </script>
+</body>
+</html>
